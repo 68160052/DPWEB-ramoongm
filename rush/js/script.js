@@ -75,9 +75,29 @@ function handleKey(key) {
 }
 
 // คีย์บอร์ดจริง (ใช้ได้เมื่อสลับเป็นภาษาไทย)
+const guessInput = document.getElementById("guess-input");
+
 document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === guessInput || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   handleKey(e.key);
+});
+
+guessInput.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter" || e.key === "Backspace") {
+    e.preventDefault();
+    handleKey(e.key);
+  } else if (ALLOWED.has(e.key)) {
+    e.preventDefault();
+    handleKey(e.key);
+  }
+});
+
+guessInput.addEventListener("input", () => {
+  if (guessInput.value) {
+    Array.from(guessInput.value).forEach((ch) => handleKey(ch));
+  }
+  guessInput.value = "";
 });
 
 // แสดงตัวอักษรที่กำลังพิมพ์ในแถวปัจจุบัน
@@ -185,6 +205,8 @@ function newGame() {
   showMessage("");
   buildBoard();
   buildKeyboard();
+  guessInput.value = "";
+  guessInput.focus();
 }
 document.getElementById("new-game").addEventListener("click", newGame);
 
@@ -250,5 +272,7 @@ try { savedTheme = localStorage.getItem("thaiWordleTheme"); } catch (e) { /* ign
 applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
 // ===================== เริ่มทำงาน =====================
+renderStats();
+newGame();
 renderStats();
 newGame();
